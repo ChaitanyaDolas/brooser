@@ -1,0 +1,338 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f1f3f4;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  background: #202124;
+}
+
+.browser {
+  width: 100%;
+  height: 112px;
+  background: #202124;
+  color: white;
+  overflow: hidden;
+}
+
+.browser-header {
+  height: 112px;
+  display: flex;
+  flex-direction: column;
+}
+
+.browser-tabs {
+  height: 48px;
+  display: flex;
+  align-items: center;
+  padding: 6px 150px 0 12px; /* right side leaves room for min/max/close */
+  gap: 8px;
+  overflow: hidden;
+  -webkit-app-region: drag; /* drag the window by the tab strip */
+}
+
+.platform-mac .browser-tabs {
+  padding-left: 84px; /* room for the macOS traffic lights */
+  padding-right: 12px;
+}
+
+.browser-tab,
+.new-tab {
+  -webkit-app-region: no-drag; /* keep these clickable */
+}
+
+.browser-tab {
+  flex: 0 1 220px;
+  min-width: 60px;
+  height: 40px;
+  padding: 0 8px 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #35363a;
+  border-radius: 10px 10px 0 0;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.browser-tab:hover:not(.active) {
+  background: #3e3f43;
+}
+
+.browser-tab.active {
+  background: #45464a;
+}
+
+.tab-icon {
+  flex-shrink: 0;
+}
+
+.tab-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.tab-close {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: white;
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.tab-close:hover {
+  background: #5a5b5f;
+}
+
+.new-tab,
+.menu-button,
+.navigation-buttons button {
+  border: none;
+  background: transparent;
+  color: white;
+  cursor: pointer;
+  font-size: 20px;
+}
+
+.new-tab {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+}
+
+.new-tab,
+.menu-button,
+.devtools-button,
+.navigation-buttons button {
+  border: none;
+  background: transparent;
+  color: white;
+  cursor: pointer;
+  font-size: 20px;
+}
+
+.new-tab:hover,
+.menu-button:hover,
+.devtools-button:hover,
+.navigation-buttons button:hover:not(:disabled) {
+  background: #45464a;
+}
+
+.devtools-button {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  font-size: 16px;
+}
+
+.devtools-button.on {
+  background: #45464a;
+  outline: 1px solid #8ab4f8;
+}
+
+.devtools-close-button {
+  width: 30px;
+  height: 30px;
+  min-width: 30px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #c5c5c5;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.devtools-close-button svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.devtools-close-button:hover {
+  background: #ea4335;
+  color: #ffffff;
+}
+
+.browser-toolbar {
+  height: 64px;
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  gap: 12px;
+}
+
+.navigation-buttons {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.nav-button {
+  width: 30px;
+  height: 30px;
+  min-width: 30px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #c5c5c5;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+
+.nav-button svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.nav-button:hover:not(:disabled) {
+  background: #333333;
+  color: #ffffff;
+}
+
+.nav-button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.address-form {
+  flex: 1;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  background: #35363a;
+  border-radius: 24px;
+  padding: 0 14px;
+  gap: 10px;
+}
+
+.address-form:focus-within {
+  background: #45464a;
+  outline: 2px solid #8ab4f8;
+}
+
+.address-form input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: white;
+  font-size: 14px;
+}
+
+.address-form button {
+  border: none;
+  background: #8ab4f8;
+  color: #202124;
+  padding: 6px 14px;
+  border-radius: 16px;
+  cursor: pointer;
+}
+
+.menu-button {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+}
+
+.secure-icon {
+  font-size: 12px;
+}
+
+.tab-title {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.address-form input {
+  flex: 1;
+  min-width: 0;
+}
+
+.browser-tabs {
+  overflow: hidden;
+}
+
+.browser-tab {
+  flex: 0 1 220px;
+  min-width: 60px;
+  height: 40px;
+  padding: 0 8px 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #35363a;
+  border-radius: 10px 10px 0 0;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.browser-tab:hover:not(.active) {
+  background: #3e3f43;
+}
+
+.tab-icon {
+  flex-shrink: 0;
+}
+
+.tab-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.tab-close {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: white;
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.tab-close:hover {
+  background: #5a5b5f;
+}
+
+.new-tab {
+  flex-shrink: 0;
+}

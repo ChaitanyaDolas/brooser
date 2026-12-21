@@ -33,6 +33,12 @@ It focuses on providing a clean, straightforward browsing experience without unn
 
 
 
+## 👊 Try Brooser Yourself
+
+[Download Brooser for Windows](https://github.com/ChaitanyaDolas/brooser/releases/tag/v1.0.0)
+
+
+
 ## 🛠️ Tech Stack
 
 - Electron

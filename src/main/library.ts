@@ -283,3 +283,5 @@ export function initLibrary(opts: Options): void {
     })
   })
 }
+
+export const getBookmarks = (): Bookmark[] => bookmarks

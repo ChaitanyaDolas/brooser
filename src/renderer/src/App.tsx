@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, MotionConfig, motion } from 'motion/react'
 import {
   ArrowLeft,
@@ -29,6 +29,10 @@ function TabIcon({ src }: { src?: string }): React.JSX.Element {
 
 function App(): React.JSX.Element {
   const [url, setUrl] = useState('')
+  const [items, setItems] = useState<Suggestion[]>([])
+  const [selected, setSelected] = useState(-1)
+  const typed = useRef('')
+  const request = useRef(0)
   const [browserState, setBrowserState] = useState<BrowserState>({
     tabs: [],
     activeTabId: null,
@@ -74,9 +78,43 @@ function App(): React.JSX.Element {
     }
   }
 
+  const closeSuggestions = (): void => {
+    request.current++
+    setItems([])
+    setSelected(-1)
+    void window.browserAPI.hideSuggestions()
+  }
+
+  const suggest = async (value: string, input: HTMLInputElement): Promise<void> => {
+    typed.current = value
+    setUrl(value)
+    setSelected(-1)
+    const current = ++request.current
+    const { x, width } = input.form!.getBoundingClientRect()
+    const found = await window.browserAPI.suggest(value, x, width)
+    if (current === request.current) setItems(found)
+  }
+
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>): void => {
+    if (event.key === 'Escape') return closeSuggestions()
+    if (!items.length || (event.key !== 'ArrowDown' && event.key !== 'ArrowUp')) return
+
+    event.preventDefault()
+    const step = event.key === 'ArrowDown' ? 1 : -1
+    // -1 means "back to what was typed"
+    const next = ((selected + 1 + step + items.length + 1) % (items.length + 1)) - 1
+    const item = items[next]
+    setSelected(next)
+    setUrl(!item ? typed.current : item.type === 'search' ? item.text : item.url)
+    void window.browserAPI.highlightSuggestion(next)
+  }
+
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>): void => {
     event.preventDefault()
-    void navigate(url)
+    const target = items[selected]?.url ?? url
+    closeSuggestions()
+    ;(document.activeElement as HTMLElement | null)?.blur()
+    void navigate(target)
   }
 
   const AddressIcon = url.startsWith('https://') ? Lock : Search
@@ -188,7 +226,9 @@ function App(): React.JSX.Element {
                 value={url}
                 spellCheck={false}
                 onFocus={(event) => event.target.select()}
-                onChange={(event) => setUrl(event.target.value)}
+                onChange={(event) => void suggest(event.target.value, event.target)}
+                onKeyDown={handleKeyDown}
+                onBlur={closeSuggestions}
                 placeholder="Search or enter website address"
               />
               <motion.button {...press} type="submit" className="go-button" title="Go">

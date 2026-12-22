@@ -364,7 +364,7 @@ svg {
 }
 
 .address-form:focus-within .go-button::after {
-  animation: sweep 0.7s ease 0.15s;
+  animation: sweep 1.2s ease 0.15s;
 }
 
 .address-form:focus-within .go-button:hover::after {

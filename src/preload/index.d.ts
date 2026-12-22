@@ -22,6 +22,12 @@ interface BrowserState {
   canGoForward: boolean
 }
 
+interface Suggestion {
+  type: 'history' | 'bookmark' | 'search'
+  text: string
+  url: string
+}
+
 interface BrowserAPI {
   navigate: (input: string) => Promise<boolean>
   back: () => Promise<void>
@@ -32,6 +38,9 @@ interface BrowserAPI {
   newTab: () => Promise<void>
   switchTab: (id: number) => Promise<void>
   closeTab: (id: number) => Promise<void>
+  suggest: (q: string, x: number, width: number) => Promise<Suggestion[]>
+  highlightSuggestion: (i: number) => Promise<void>
+  hideSuggestions: () => Promise<void>
 }
 
 interface Window {

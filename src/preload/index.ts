@@ -56,7 +56,12 @@ const browserAPI = {
     }
   },
 
-  showMenu: (): Promise<void> => ipcRenderer.invoke('menu:show')
+  showMenu: (): Promise<void> => ipcRenderer.invoke('menu:show'),
+
+  suggest: (q: string, x: number, width: number) =>
+    ipcRenderer.invoke('suggest:query', q, x, width),
+  highlightSuggestion: (i: number) => ipcRenderer.invoke('suggest:highlight', i),
+  hideSuggestions: () => ipcRenderer.invoke('suggest:hide')
 }
 
 contextBridge.exposeInMainWorld('browserAPI', browserAPI)

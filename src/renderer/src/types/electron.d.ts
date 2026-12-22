@@ -18,6 +18,12 @@ interface BrowserState {
   downloadProgress: null
 }
 
+interface Suggestion {
+  type: 'history' | 'bookmark' | 'search'
+  text: string
+  url: string
+}
+
 interface Window {
   browserAPI: {
     navigate: (url: string) => Promise<boolean>
@@ -32,5 +38,8 @@ interface Window {
     openDevTools: () => Promise<void>
     closeDevTools: () => Promise<void>
     showMenu: () => Promise<void>
+    suggest: (q: string, x: number, width: number) => Promise<Suggestion[]>
+    highlightSuggestion: (i: number) => Promise<void>
+    hideSuggestions: () => Promise<void>
   }
 }

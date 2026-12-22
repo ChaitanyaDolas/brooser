@@ -6,6 +6,8 @@ import { activateTab, closeTab, createTab } from './tabs/tab-manager'
 import { closeDevTools, openDevTools } from './devtools/devtools-manager'
 import { showAppMenu } from './menus/app-menu'
 import { LANDING_URL } from './landing'
+import { historyPageUrl } from './history'
+import { registerSuggestions } from './suggestions'
 
 const HOME_URL = LANDING_URL
 
@@ -48,6 +50,11 @@ export function registerIpcHandlers(): void {
       return true
     }
 
+    if (input === 'brooser://history') {
+      await contents.loadURL(historyPageUrl())
+      return true
+    }
+
     const url = normalizeUrl(input)
     if (!url) return false
 
@@ -79,4 +86,6 @@ export function registerIpcHandlers(): void {
   ipcMain.handle('menu:show', () => {
     showAppMenu()
   })
+
+  registerSuggestions()
 }

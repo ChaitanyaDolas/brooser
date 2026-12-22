@@ -10,6 +10,7 @@ import {
 } from '../devtools/devtools-manager'
 import { updateBrowserViewBounds } from '../browser/browser-layout'
 import { normalizeUrl } from '../browser/navigation'
+import { trackHistory } from '../history'
 
 const DEVTOOLS_WIDTH = 420
 const HOME_URL = LANDING_URL
@@ -29,14 +30,13 @@ export function createTab(url: string = HOME_URL): void {
   })
 
   const contents = view.webContents
-
+  trackHistory(contents)
   contents.on('did-start-loading', sendBrowserState)
   contents.on('did-stop-loading', sendBrowserState)
   contents.on('did-navigate', sendBrowserState)
   contents.on('did-navigate-in-page', sendBrowserState)
   contents.on('page-title-updated', sendBrowserState)
   contents.on('page-favicon-updated', (_event, favicons) => {
-    console.log('favicon:', favicons)
     const tab = browserContext.tabs.get(id)
     if (!tab) return
     tab.favicon = favicons[0]

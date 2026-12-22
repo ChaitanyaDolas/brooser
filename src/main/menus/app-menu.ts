@@ -5,6 +5,8 @@ import { createTab } from '../tabs/tab-manager'
 import { getLibraryMenuItems } from '../library'
 import { LANDING_URL } from '../landing'
 import { openDevTools } from '../devtools/devtools-manager'
+import { suggestionSettings } from '../suggestions'
+import { historyPageUrl } from '../history'
 
 const HOME_URL = LANDING_URL
 
@@ -34,6 +36,13 @@ export function showAppMenu(): void {
     ...getLibraryMenuItems(),
     { type: 'separator' },
     { label: 'Developer Tools', click: () => openDevTools() },
-    { label: 'Extensions', submenu: extensionItems }
+    { label: 'Extensions', submenu: extensionItems },
+    { label: 'History', click: () => createTab(historyPageUrl()) },
+    {
+      label: 'Search suggestions',
+      type: 'checkbox',
+      checked: suggestionSettings.online,
+      click: (item) => (suggestionSettings.online = item.checked)
+    }
   ]).popup({ window: mainWindow })
 }

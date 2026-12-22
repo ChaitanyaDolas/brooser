@@ -1,5 +1,31 @@
 import { useEffect, useState } from 'react'
+import { AnimatePresence, MotionConfig, motion } from 'motion/react'
+import {
+  ArrowLeft,
+  ArrowRight,
+  Download,
+  EllipsisVertical,
+  Globe,
+  House,
+  LoaderCircle,
+  Lock,
+  Plus,
+  RotateCw,
+  Search,
+  X
+} from 'lucide-react'
 import './assets/main.css'
+
+const spring = { type: 'spring', stiffness: 500, damping: 36 } as const
+const press = { whileTap: { scale: 0.86 }, transition: spring }
+
+function TabIcon({ src }: { src?: string }): React.JSX.Element {
+  const [failed, setFailed] = useState<string>()
+
+  if (!src || src === failed) return <Globe />
+
+  return <img src={src} alt="" draggable={false} onError={() => setFailed(src)} />
+}
 
 function App(): React.JSX.Element {
   const [url, setUrl] = useState('')
@@ -42,10 +68,7 @@ function App(): React.JSX.Element {
 
     try {
       const success = await window.browserAPI.navigate(value)
-
-      if (!success) {
-        console.error('Invalid URL')
-      }
+      if (!success) console.error('Invalid URL')
     } catch (error) {
       console.error('Navigation failed:', error)
     }
@@ -56,139 +79,156 @@ function App(): React.JSX.Element {
     void navigate(url)
   }
 
+  const AddressIcon = url.startsWith('https://') ? Lock : Search
+  const progress = browserState.downloadProgress
+
   return (
-    <div className="browser">
-      <header className="browser-header">
-        <div className="browser-tabs">
-          {browserState.tabs.map((tab) => (
-            <div
-              key={tab.id}
-              className={`browser-tab ${tab.id === browserState.activeTabId ? 'active' : ''}`}
-              title={tab.title}
-              onClick={() => void window.browserAPI.switchTab(tab.id)}
-            >
-              <span className="tab-icon">{tab.loading ? '⏳' : '🌐'}</span>
-              <span className="tab-title">{tab.title || 'New Tab'}</span>
-              <button
-                className="tab-close"
-                title="Close tab"
-                onClick={(event) => {
-                  event.stopPropagation()
-                  void window.browserAPI.closeTab(tab.id)
-                }}
-              >
-                ×
-              </button>
-            </div>
-          ))}
+    <MotionConfig reducedMotion="user">
+      <div className="browser">
+        <header className="browser-header">
+          <div className="browser-tabs">
+            <AnimatePresence initial={false} mode="popLayout">
+              {browserState.tabs.map((tab) => {
+                const active = tab.id === browserState.activeTabId
 
-          <button
-            className="new-tab"
-            title="New tab"
-            onClick={() => void window.browserAPI.newTab()}
-          >
-            +
-          </button>
-        </div>
+                return (
+                  <motion.div
+                    key={tab.id}
+                    layout="position"
+                    initial={{ opacity: 0, scale: 0.85, y: 8 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.85 }}
+                    transition={spring}
+                    className={`browser-tab ${active ? 'active' : ''}`}
+                    title={tab.title}
+                    onClick={() => void window.browserAPI.switchTab(tab.id)}
+                  >
+                    {active && (
+                      <motion.span layoutId="active-tab" className="tab-pill" transition={spring} />
+                    )}
+                    <span className="tab-icon">
+                      {tab.loading ? (
+                        <LoaderCircle className="spin" />
+                      ) : (
+                        <TabIcon src={tab.favicon} />
+                      )}
+                    </span>
+                    <span className="tab-title">{tab.title || 'New Tab'}</span>
+                    <button
+                      className="tab-close"
+                      title="Close tab"
+                      onClick={(event) => {
+                        event.stopPropagation()
+                        void window.browserAPI.closeTab(tab.id)
+                      }}
+                    >
+                      <X />
+                    </button>
+                  </motion.div>
+                )
+              })}
+            </AnimatePresence>
 
-        <div className="browser-toolbar">
-          <div className="navigation-buttons">
-            <button
-              className="nav-button"
-              title="Back"
-              disabled={!browserState.canGoBack}
-              onClick={() => void window.browserAPI.back()}
+            <motion.button
+              {...press}
+              layout="position"
+              className="icon-button new-tab"
+              title="New tab"
+              onClick={() => void window.browserAPI.newTab()}
             >
-              <svg viewBox="0 0 24 24">
-                <path d="M15 18l-6-6 6-6" />
-              </svg>
-            </button>
-
-            <button
-              className="nav-button"
-              title="Forward"
-              disabled={!browserState.canGoForward}
-              onClick={() => void window.browserAPI.forward()}
-            >
-              <svg viewBox="0 0 24 24">
-                <path d="M9 18l6-6-6-6" />
-              </svg>
-            </button>
-
-            <button
-              className="nav-button"
-              title="Reload"
-              onClick={() => void window.browserAPI.reload()}
-            >
-              <svg viewBox="0 0 24 24">
-                {browserState.loading ? (
-                  <path d="M6 6l12 12M18 6L6 18" />
-                ) : (
-                  <>
-                    <path d="M20 11a8 8 0 0 0-14-5L4 8" />
-                    <path d="M4 4v4h4" />
-                    <path d="M4 13a8 8 0 0 0 14 5l2-2" />
-                    <path d="M20 20v-4h-4" />
-                  </>
-                )}
-              </svg>
-            </button>
-
-            <button
-              className="nav-button"
-              title="Home"
-              onClick={() => void navigate('brooser://home')}
-            >
-              <svg viewBox="0 0 24 24">
-                <path d="M3 10.5L12 3l9 7.5" />
-                <path d="M5 9v12h14V9" />
-                <path d="M9 21v-7h6v7" />
-              </svg>
-            </button>
+              <Plus />
+            </motion.button>
           </div>
 
-          <form className="address-form" onSubmit={handleSubmit}>
-            <span className="secure-icon">🔒</span>
+          <div className="browser-toolbar">
+            <div className="navigation-buttons">
+              <motion.button
+                {...press}
+                className="icon-button back"
+                title="Back"
+                disabled={!browserState.canGoBack}
+                onClick={() => void window.browserAPI.back()}
+              >
+                <ArrowLeft />
+              </motion.button>
 
-            <input
-              type="text"
-              value={url}
-              onChange={(event) => setUrl(event.target.value)}
-              placeholder="Search or enter website address"
-            />
+              <motion.button
+                {...press}
+                className="icon-button forward"
+                title="Forward"
+                disabled={!browserState.canGoForward}
+                onClick={() => void window.browserAPI.forward()}
+              >
+                <ArrowRight />
+              </motion.button>
 
-            <button type="submit">Go</button>
-          </form>
+              <motion.button
+                {...press}
+                className="icon-button reload"
+                title="Reload"
+                onClick={() => void window.browserAPI.reload()}
+              >
+                {browserState.loading ? <X /> : <RotateCw />}
+              </motion.button>
 
-          {browserState.downloadProgress !== null && (
-            <button
-              className="menu-button"
-              title={
-                browserState.downloadProgress < 0
-                  ? 'Downloading…'
-                  : `Downloading ${browserState.downloadProgress}%`
-              }
-              onClick={async () => {
-                await window.browserAPI.newTab()
-                await window.browserAPI.navigate('brooser://downloads')
-              }}
+              <motion.button
+                {...press}
+                className="icon-button"
+                title="Home"
+                onClick={() => void navigate('brooser://home')}
+              >
+                <House />
+              </motion.button>
+            </div>
+
+            <form className="address-form" onSubmit={handleSubmit}>
+              <AddressIcon className="address-icon" />
+              <input
+                type="text"
+                value={url}
+                spellCheck={false}
+                onFocus={(event) => event.target.select()}
+                onChange={(event) => setUrl(event.target.value)}
+                placeholder="Search or enter website address"
+              />
+              <motion.button {...press} type="submit" className="go-button" title="Go">
+                <ArrowRight />
+              </motion.button>
+              {browserState.loading && <span className="load-bar" />}
+            </form>
+
+            <AnimatePresence>
+              {progress !== null && (
+                <motion.button
+                  {...press}
+                  initial={{ opacity: 0, scale: 0.5 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.5 }}
+                  className="icon-button download"
+                  title={progress < 0 ? 'Downloading…' : `Downloading ${progress}%`}
+                  onClick={async () => {
+                    await window.browserAPI.newTab()
+                    await window.browserAPI.navigate('brooser://downloads')
+                  }}
+                >
+                  <Download />
+                  {progress >= 0 && <small>{progress}%</small>}
+                </motion.button>
+              )}
+            </AnimatePresence>
+
+            <motion.button
+              {...press}
+              className="icon-button"
+              title="Menu"
+              onClick={() => void window.browserAPI.showMenu()}
             >
-              <span style={{ fontSize: 12 }}>
-                ↓{browserState.downloadProgress >= 0 && `${browserState.downloadProgress}%`}
-              </span>
-            </button>
-          )}
-
-          <button
-            className="menu-button"
-            title="Menu"
-            onClick={() => void window.browserAPI.showMenu()}
-          >
-            ⋮
-          </button>
-        </div>
-      </header>
-    </div>
+              <EllipsisVertical />
+            </motion.button>
+          </div>
+        </header>
+      </div>
+    </MotionConfig>
   )
 }
 

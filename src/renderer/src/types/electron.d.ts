@@ -3,6 +3,7 @@ interface TabInfo {
   title: string
   url: string
   loading: boolean
+  favicon?: string
 }
 
 interface BrowserState {

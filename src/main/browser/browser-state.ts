@@ -8,6 +8,7 @@ interface TabInfo {
   title: string
   url: string
   loading: boolean
+  favicon?: string
 }
 
 interface BrowserState {
@@ -35,8 +36,9 @@ export function getBrowserState(): BrowserState {
 
   const tabInfos: TabInfo[] = [...tabs.values()]
     .filter(({ view }) => !view.webContents.isDestroyed())
-    .map(({ id, view }) => ({
+    .map(({ id, view, favicon }) => ({
       id,
+      favicon,
       title: view.webContents.getTitle() || 'New Tab',
       url: displayUrl(view.webContents.getURL()),
       loading: view.webContents.isLoading()

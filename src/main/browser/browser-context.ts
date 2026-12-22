@@ -10,6 +10,7 @@ export interface Tab {
   devtoolsDockPosition: DevToolsDockPosition
   devtoolsSize: number
   resizeHandle: WebContentsView | null
+  favicon?: string
 }
 
 export interface BrowserContext {

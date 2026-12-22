@@ -1,6 +1,6 @@
 import { browserContext } from './browser-context'
 
-const TOOLBAR_HEIGHT = 112
+const TOOLBAR_HEIGHT = 90
 // const DEVTOOLS_HEIGHT = 320
 const DEVTOOLS_HEADER_HEIGHT = 36
 const RESIZE_HANDLE_SIZE = 5
@@ -26,6 +26,9 @@ export function updateBrowserViewBounds(): void {
 
     let browserBounds: Electron.Rectangle
     let devtoolsBounds: Electron.Rectangle
+
+    const RADIUS = 14
+    const dockedBottom = hasDevTools && position === 'bottom'
 
     if (position === 'left') {
       browserBounds = {
@@ -85,7 +88,12 @@ export function updateBrowserViewBounds(): void {
       }
     }
 
-    tab.view.setBounds(browserBounds)
+    tab.view.setBorderRadius(RADIUS)
+    tab.view.setBounds({
+      ...browserBounds,
+      // push the bottom corners off-screen so only the top ones show
+      height: browserBounds.height + (dockedBottom ? 0 : RADIUS)
+    })
 
     if (tab.devtools && tab.devtoolsHeader) {
       tab.devtoolsHeader.setBounds({

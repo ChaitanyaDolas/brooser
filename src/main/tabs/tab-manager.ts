@@ -35,7 +35,18 @@ export function createTab(url: string = HOME_URL): void {
   contents.on('did-navigate', sendBrowserState)
   contents.on('did-navigate-in-page', sendBrowserState)
   contents.on('page-title-updated', sendBrowserState)
-
+  contents.on('page-favicon-updated', (_event, favicons) => {
+    console.log('favicon:', favicons)
+    const tab = browserContext.tabs.get(id)
+    if (!tab) return
+    tab.favicon = favicons[0]
+    sendBrowserState()
+  })
+  contents.on('did-start-navigation', (details) => {
+    if (!details.isMainFrame || details.isSameDocument) return
+    const tab = browserContext.tabs.get(id)
+    if (tab) tab.favicon = undefined
+  })
   contents.on('devtools-closed', () => {
     const tab = browserContext.tabs.get(id)
     if (tab) removeDevToolsView(tab)
